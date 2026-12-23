@@ -103,6 +103,18 @@ export const translations: Record<string, Record<string, string>> = {
 		toastAccountDeleted: 'Account {name} deleted',
 		toastAccountRestored: 'Account {name} restored',
 
+		// Push Notifications
+		notificationsEnable: 'Enable notifications',
+		notificationsDisable: 'Disable notifications',
+		notificationsEnabled: 'Notifications enabled',
+		notificationsDisabled: 'Notifications disabled',
+		notificationsBlocked: 'Notifications are blocked in your browser settings.',
+		notificationsUnsupported: 'Push notifications are not supported on this device/browser.',
+		notificationsError: 'Could not update notification settings.',
+		pushNotificationTitle: 'Amount due updated',
+		pushNotificationBody: '{payer} pays {receiver} {amount}',
+		pushNotificationSettled: 'All settled for this month!',
+
 		// Authentication
 		passphraseLabel: 'Passphrase',
 		loginPlaceholder: 'Enter master passphrase',
@@ -192,6 +204,18 @@ export const translations: Record<string, Record<string, string>> = {
 		toastHistoryRestored: 'Prishistorik för {date} återställd',
 		toastAccountDeleted: 'Kontot {name} har raderats',
 		toastAccountRestored: 'Kontot {name} har återställts',
+
+		// Push Notifications
+		notificationsEnable: 'Aktivera notiser',
+		notificationsDisable: 'Stäng av notiser',
+		notificationsEnabled: 'Notiser aktiverade',
+		notificationsDisabled: 'Notiser avstängda',
+		notificationsBlocked: 'Notiser är blockerade i webbläsarens inställningar.',
+		notificationsUnsupported: 'Pushnotiser stöds inte på den här enheten/webbläsaren.',
+		notificationsError: 'Kunde inte uppdatera notisinställningarna.',
+		pushNotificationTitle: 'Belopp att betala uppdaterat',
+		pushNotificationBody: '{payer} betalar {receiver} {amount}',
+		pushNotificationSettled: 'Allt är kvitt den här månaden!',
 
 		// Authentication
 		passphraseLabel: 'Lösenordsfras',

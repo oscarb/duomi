@@ -1,6 +1,9 @@
 import './lib/server/date-mock';
 import { redirect, type Handle } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
+import { initNotificationScheduler } from '$lib/server/notifications';
+
+initNotificationScheduler();
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const passphrase = env.SECRET_APP_PASSPHRASE;

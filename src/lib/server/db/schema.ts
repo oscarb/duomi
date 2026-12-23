@@ -32,3 +32,23 @@ export const expenseAmounts = sqliteTable('expense_amounts', {
 	amount: integer('amount').notNull(), // Stored in whole currency units (no decimals)
 	validFrom: text('valid_from').notNull() // YYYY-MM-DD
 });
+
+export const pushSubscriptions = sqliteTable('push_subscriptions', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	endpoint: text('endpoint').notNull().unique(),
+	p256dh: text('p256dh').notNull(),
+	auth: text('auth').notNull(),
+	createdAt: text('created_at').notNull()
+});
+
+export const notificationState = sqliteTable('notification_state', {
+	id: integer('id').primaryKey(),
+	lastNotifiedYear: integer('last_notified_year'),
+	lastNotifiedMonth: integer('last_notified_month'),
+	lastNotifiedPayer: text('last_notified_payer'), // 'A', 'B', or null
+	lastNotifiedAmount: real('last_notified_amount'),
+	pendingDueAt: integer('pending_due_at'), // Unix timestamp (ms)
+	pendingExcludeSubId: integer('pending_exclude_sub_id'), // Editing subscription ID to skip
+	vapidPublicKey: text('vapid_public_key'),
+	vapidPrivateKey: text('vapid_private_key')
+});

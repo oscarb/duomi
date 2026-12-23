@@ -16,6 +16,7 @@ import {
 import { db } from '$lib/server/db';
 import { incomes, expenses } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
+import { getEditingSubscriptionId, scheduleSettlementNotification } from '$lib/server/notifications';
 
 export const load: PageServerLoad = async () => {
 	const now = new Date();
@@ -40,7 +41,7 @@ export const load: PageServerLoad = async () => {
 };
 
 export const actions = {
-	create: async ({ request }) => {
+	create: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const name = data.get('name') as string;
 		const paidBy = data.get('paidBy') as 'A' | 'B';
@@ -67,10 +68,12 @@ export const actions = {
 			validFrom
 		);
 
+		await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
+
 		return { success: true, id: newId };
 	},
 
-	update: async ({ request }) => {
+	update: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const id = parseInt(data.get('id') as string, 10);
 		const name = data.get('name') as string;
@@ -108,10 +111,12 @@ export const actions = {
 			}
 		}
 
+		await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
+
 		return { success: true };
 	},
 
-	updateAmount: async ({ request }) => {
+	updateAmount: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const expenseId = parseInt(data.get('id') as string, 10);
 		
@@ -124,22 +129,25 @@ export const actions = {
 		const validFrom = data.get('validFrom') as string;
 
 		await updateExpenseAmount(expenseId, amount, validFrom);
+		await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
 		return { success: true };
 	},
 
-	archive: async ({ request }) => {
+	archive: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const expenseId = parseInt(data.get('id') as string, 10);
 		const archivedDate = data.get('archivedDate') as string || new Date().toISOString().split('T')[0];
 
 		await archiveExpense(expenseId, archivedDate);
+		await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
 		return { success: true };
 	},
 
-	unarchive: async ({ request }) => {
+	unarchive: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const expenseId = parseInt(data.get('id') as string, 10);
 		await unarchiveExpense(expenseId);
+		await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
 		return { success: true };
 	},
 
@@ -177,20 +185,21 @@ export const actions = {
 		return { success: true };
 	},
 
-	deleteHistoryItem: async ({ request }) => {
+	deleteHistoryItem: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const id = parseInt(data.get('id') as string, 10);
 		if (!id) return { success: false };
 
 		try {
 			const deleted = await deleteExpenseAmount(id);
+			await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
 			return { success: true, deleted };
 		} catch (err: any) {
 			return { success: false, error: err.message || 'failed' };
 		}
 	},
 
-	restoreHistoryItem: async ({ request }) => {
+	restoreHistoryItem: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const id = parseInt(data.get('id') as string, 10);
 		const expenseId = parseInt(data.get('expenseId') as string, 10);
@@ -200,6 +209,7 @@ export const actions = {
 		if (!id || !expenseId || isNaN(amount) || !validFrom) return { success: false };
 
 		await restoreExpenseAmount(id, expenseId, amount, validFrom);
+		await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
 		return { success: true };
 	}
 } satisfies Actions;

@@ -150,6 +150,10 @@ Duomi can be configured using environment variables. These can be defined in you
 | `CURRENCY`              | Currency format code or symbol (e.g., `USD`, `SEK`).                         | `USD`             |
 | `SECRET_APP_PASSPHRASE` | Set a passphrase to restrict access. Leave empty to disable authentication.  | (None)            |
 | `ORIGIN`                | The external origin of the application. Required when running behind a reverse proxy (e.g., on a NAS) to prevent SvelteKit's CSRF protection from blocking form submissions. | (None) / `https://duomi.yourdomain.com` |
+| `NOTIFICATION_DEBOUNCE_MINUTES` | Minutes to wait after the last current-month income or expense change before sending a Web Push notification. | `15` |
+| `VAPID_PUBLIC_KEY`      | Optional VAPID public key for Web Push notifications (auto-generated and persisted in SQLite if unset). | (Auto-generated) |
+| `VAPID_PRIVATE_KEY`     | Optional VAPID private key for Web Push notifications (auto-generated and persisted in SQLite if unset). | (Auto-generated) |
+| `VAPID_SUBJECT`         | Contact URI (`mailto:` or `https://`) sent in Web Push VAPID headers. | `mailto:noreply@duomi.local` |
 
 ---
 

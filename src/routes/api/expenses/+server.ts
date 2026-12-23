@@ -11,6 +11,7 @@ import {
 	getAccounts,
 	getExpensesWithMappedHistory
 } from '$lib/server/db/queries';
+import { getEditingSubscriptionId, scheduleSettlementNotification } from '$lib/server/notifications';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const now = new Date();
@@ -51,7 +52,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	});
 };
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, cookies }) => {
 	const body = await request.json();
 	const {
 		name,
@@ -86,10 +87,12 @@ export const POST: RequestHandler = async ({ request }) => {
 		validFrom
 	);
 
+	await scheduleSettlementNotification(cookies ? getEditingSubscriptionId(cookies) : null);
+
 	return json({ success: true, id: newId });
 };
 
-export const PUT: RequestHandler = async ({ request }) => {
+export const PUT: RequestHandler = async ({ request, cookies }) => {
 	const body = await request.json();
 	const {
 		id,
@@ -131,10 +134,12 @@ export const PUT: RequestHandler = async ({ request }) => {
 		await updateExpenseAmount(id, amount, validFrom);
 	}
 
+	await scheduleSettlementNotification(cookies ? getEditingSubscriptionId(cookies) : null);
+
 	return json({ success: true });
 };
 
-export const DELETE: RequestHandler = async ({ request }) => {
+export const DELETE: RequestHandler = async ({ request, cookies }) => {
 	// Archive the expense instead of hard-deleting
 	const body = await request.json();
 	const { id, archivedDate } = body;
@@ -145,6 +150,8 @@ export const DELETE: RequestHandler = async ({ request }) => {
 
 	const date = archivedDate || new Date().toISOString().split('T')[0];
 	await archiveExpense(id, date);
+
+	await scheduleSettlementNotification(cookies ? getEditingSubscriptionId(cookies) : null);
 
 	return json({ success: true });
 };

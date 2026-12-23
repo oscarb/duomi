@@ -12,6 +12,7 @@ import {
 import { calculateSettlement } from '$lib/calculations';
 import { db } from '$lib/server/db';
 import { incomes } from '$lib/server/db/schema';
+import { getEditingSubscriptionId, scheduleSettlementNotification } from '$lib/server/notifications';
 
 export const load: PageServerLoad = async ({ url }) => {
 	const now = new Date();
@@ -101,35 +102,38 @@ export const load: PageServerLoad = async ({ url }) => {
 };
 
 export const actions = {
-	archive: async ({ request }) => {
+	archive: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const expenseId = parseInt(data.get('id') as string, 10);
 		const archivedDate = data.get('archivedDate') as string || new Date().toISOString().split('T')[0];
 		await archiveExpense(expenseId, archivedDate);
+		await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
 		return { success: true };
 	},
 
-	unarchive: async ({ request }) => {
+	unarchive: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const expenseId = parseInt(data.get('id') as string, 10);
 		await unarchiveExpense(expenseId);
+		await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
 		return { success: true };
 	},
 
-	deleteHistoryItem: async ({ request }) => {
+	deleteHistoryItem: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const id = parseInt(data.get('id') as string, 10);
 		if (!id) return { success: false };
 
 		try {
 			const deleted = await deleteExpenseAmount(id);
+			await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
 			return { success: true, deleted };
 		} catch (err: any) {
 			return { success: false, error: err.message || 'failed' };
 		}
 	},
 
-	restoreHistoryItem: async ({ request }) => {
+	restoreHistoryItem: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const id = parseInt(data.get('id') as string, 10);
 		const expenseId = parseInt(data.get('expenseId') as string, 10);
@@ -139,6 +143,7 @@ export const actions = {
 		if (!id || !expenseId || isNaN(amount) || !validFrom) return { success: false };
 
 		await restoreExpenseAmount(id, expenseId, amount, validFrom);
+		await scheduleSettlementNotification(getEditingSubscriptionId(cookies));
 		return { success: true };
 	}
 } satisfies Actions;
