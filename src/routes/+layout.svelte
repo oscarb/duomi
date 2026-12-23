@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { dev } from '$app/environment';
 	import { toasts } from '$lib/toasts.svelte';
+	import NotificationButton from '$lib/components/NotificationButton.svelte';
 
 	import { setContext } from 'svelte';
 	import { translate, getCurrencyConfig } from '$lib/translations';
@@ -75,6 +76,9 @@
 					{t('expenses')}
 				</a>
 			</nav>
+			<div class="absolute right-4 md:right-8">
+				<NotificationButton />
+			</div>
 		</header>
 	{/if}
 

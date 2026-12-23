@@ -68,3 +68,43 @@ self.addEventListener('fetch', (event: any) => {
 		}
 	}
 });
+
+self.addEventListener('push', (event: any) => {
+	if (!event.data) return;
+
+	let data: { title?: string; body?: string; url?: string } = {};
+	try {
+		data = event.data.json();
+	} catch {
+		data = { title: 'Duomi', body: event.data.text() };
+	}
+
+	const title = data.title || 'Duomi';
+	const options: NotificationOptions = {
+		body: data.body || '',
+		icon: '/icon-192.png',
+		badge: '/icon-192.png',
+		data: { url: data.url || '/' }
+	};
+
+	event.waitUntil((self as any).registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event: any) => {
+	event.notification.close();
+	const targetUrl = event.notification.data?.url || '/';
+
+	event.waitUntil(
+		(self as any).clients
+			.matchAll({ type: 'window', includeUncontrolled: true })
+			.then((clientList: any[]) => {
+				for (const client of clientList) {
+					if ('focus' in client) {
+						client.navigate(targetUrl);
+						return client.focus();
+					}
+				}
+				return (self as any).clients.openWindow(targetUrl);
+			})
+	);
+});

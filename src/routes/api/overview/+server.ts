@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getResolvedMonthlyIncomes, getActiveExpensesForMonth, setMonthlyIncome } from '$lib/server/db/queries';
 import { calculateSettlement } from '$lib/calculations';
+import { getEditingSubscriptionId, scheduleSettlementNotification } from '$lib/server/notifications';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const now = new Date();
@@ -57,7 +58,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	});
 };
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, cookies }) => {
 	const body = await request.json();
 	const { year, month, incomeA, incomeB } = body;
 
@@ -71,5 +72,6 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	await setMonthlyIncome(year, month, incomeA, incomeB);
+	await scheduleSettlementNotification(cookies ? getEditingSubscriptionId(cookies) : null);
 	return json({ success: true });
 };
